@@ -249,6 +249,7 @@ jobs:
             src/resources/plugin.yml
             libs/PluginAPI.jar
             src/assembly/*.xml
+            release-notes/*.md
 
   release_dry_run:
     name: Release dry run
