@@ -2,6 +2,10 @@
 
 <https://www.conventionalcommits.org/en/v1.0.0/>
 
+## [0.2.1] - 2026-12-01 | Rising World 0.9.4
+
+- Update the bundled Rising World PluginAPI and build configuration to 0.9.4.
+
 ## [0.2.0] - 2026-11-27 | Scoped Tools UI registration
 
 - Release the template menu and settings, data and admin providers when the plugin is disabled. Requires OZ Tools 0.30.0.
