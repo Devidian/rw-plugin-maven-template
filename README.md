@@ -30,7 +30,7 @@ New to plugin development? Start with the guide in your language:
 ## Baseline behavior
 
 - Builds with JDK 25 (`--release 25`) against the bundled Rising World PluginAPI
-  0.9.3.2 JAR. Refresh `libs/PluginAPI.jar` from the target game installation
+  0.9.4 JAR. Refresh `libs/PluginAPI.jar` from the target game installation
   when its API changes, and keep the POM and CI API coordinates aligned.
 - Requires `rw-plugin-oz-tools`.
 - Uses the shared file watcher path by implementing `FileChangeListener`; changes
