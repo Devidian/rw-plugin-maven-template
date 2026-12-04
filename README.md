@@ -29,6 +29,11 @@ New to plugin development? Start with the guide in your language:
 
 ## Baseline behavior
 
+The template's shared Tools shortcut inherits its tooltip when the player hides
+shortcut labels. For icon-only buttons in a plugin-owned overlay, resolve help
+text through the player's language catalog and call `setTextTooltip` on the
+clickable element.
+
 - Builds with JDK 25 (`--release 25`) against the bundled Rising World PluginAPI
   0.9.4 JAR. Refresh `libs/PluginAPI.jar` from the target game installation
   when its API changes, and keep the POM and CI API coordinates aligned.
