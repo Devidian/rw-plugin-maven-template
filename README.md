@@ -29,8 +29,8 @@ New to plugin development? Start with the guide in your language:
 
 ## Baseline behavior
 
-The template's shared Tools shortcut inherits its tooltip when the player hides
-shortcut labels. For icon-only buttons in a plugin-owned overlay, resolve help
+With OZ Tools 0.31.3 or later, the template's shortcut shows a tooltip when
+the player hides shortcut labels. For icon-only buttons in a plugin-owned overlay, resolve help
 text through the player's language catalog and call `setTextTooltip` on the
 clickable element.
 
