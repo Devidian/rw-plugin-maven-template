@@ -1,6 +1,10 @@
 # History / Changelog / Commitlog
 
 <https://www.conventionalcommits.org/en/v1.0.0/>
+## Unreleased
+
+- Run without OZ plugins and optionally integrate shortcuts, Wallet transfers and event reporting.
+
 
 ## [0.2.1] - 2026-12-01 | Rising World 0.9.4
 

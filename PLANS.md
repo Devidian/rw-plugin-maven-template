@@ -2,6 +2,7 @@
 
 Planning is stored in repository-local docs.
 
+- [Optional OZ runtime acceptance](docs/active/optional-oz.md)
 - Active implementation tasks: [docs/active/](docs/active/)
 - Roadmaps and larger plans: [docs/roadmaps/](docs/roadmaps/)
 - Completed phase summaries: [docs/phase-archive.md](docs/phase-archive.md)

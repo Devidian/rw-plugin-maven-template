@@ -3,7 +3,7 @@
 
 ## Responsibility
 
-Optional integration examples for sibling plugin APIs. These are scaffold examples. Verify the current owning API and compatibility before adapting a bridge.
+Use [OzIntegration](../../src/de/omegazirkel/risingworld/template/integration/OzIntegration.java) for optional scoped shortcuts, idempotent Wallet transfers and lazy Event handoff. See the [contract](../../docs/optional-oz.md) and [tests](../../src-test/OzIntegrationTest.java). The older bridge subclasses require Tools when loaded.
 
 ## Source and tests
 

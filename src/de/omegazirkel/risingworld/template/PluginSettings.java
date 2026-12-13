@@ -21,7 +21,7 @@ public class PluginSettings {
 	private static MavenTemplate plugin;
 
 	private static OZLogger logger() {
-		return MavenTemplate.logger();
+		return OZLogger.getInstance(plugin.getName());
 	}
 
 	// Settings
@@ -33,6 +33,7 @@ public class PluginSettings {
 	// END Settings
 
 	public static PluginSettings getInstance(MavenTemplate p) {
+		if (plugin != p) instance = null;
 		plugin = p;
 		return getInstance();
 	}
@@ -48,9 +49,32 @@ public class PluginSettings {
 	private PluginSettings() {
 	}
 
-	public void initSettings() {
+	public Path worldFile() {
 		Path pluginPath = Path.of(plugin.getPath() != null ? plugin.getPath() : ".");
-		initSettings(pluginPath.resolve("settings." + safeWorldName() + ".json").toString());
+		return pluginPath.resolve("settings." + safeWorldName() + ".json");
+	}
+
+	public void initSettings() {
+		initSettings(worldFile().toString());
+	}
+
+	// Standalone mode reads the same setting without linking the Tools editor.
+	public void loadStandalone() {
+		Path file = worldFile();
+		Path defaults = file.resolveSibling("settings.default.json");
+		try {
+			if (Files.notExists(file) && Files.exists(defaults)) Files.copy(defaults, file);
+			var settings = readJson(file);
+			if (!settings.has("enableWelcomeMessage")) settings = readJson(defaults);
+			enableWelcomeMessage = settings.has("enableWelcomeMessage")
+					&& settings.get("enableWelcomeMessage").getAsBoolean();
+		} catch (IOException | RuntimeException ex) {
+			System.err.println("Cannot read " + file + ": " + ex.getMessage());
+		}
+	}
+
+	private static com.google.gson.JsonObject readJson(Path file) throws IOException {
+		return com.google.gson.JsonParser.parseString(Files.readString(file)).getAsJsonObject();
 	}
 
 	public void initSettings(String filePath) {

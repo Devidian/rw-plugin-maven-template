@@ -37,13 +37,14 @@ clickable element.
 - Builds with JDK 25 (`--release 25`) against the bundled Rising World PluginAPI
   0.9.4 JAR. Refresh `libs/PluginAPI.jar` from the target game installation
   when its API changes, and keep the POM and CI API coordinates aligned.
-- Requires `rw-plugin-oz-tools`.
-- Uses the shared file watcher path by implementing `FileChangeListener`; changes
-  to the active world-scoped `settings.<world>.json` reload plugin settings.
-- Ships `settings.default.json`. On the first JSON-aware startup, an existing
-  `settings.properties` is migrated atomically and retained as a timestamped
-  backup; new plugins must not add `logLevel` or `reloadOnChange`, which are
-  owned by OZ Tools.
+- Runs standalone. See the [optional OZ integration guide](docs/optional-oz.md)
+  for Maven setup, lifecycle and tested shortcut, Wallet and Event examples.
+- Uses the same JSON settings and translations with or without Tools. A server
+  timer checks the active world file every two seconds. Without shared UI,
+  commands return translated text.
+
+### With compatible OZ Tools
+
 - Registers a shared inventory overlay button through `InventoryOverlayButtons`
   so players get a compact entrypoint below the inventory.
 - Registers a default-visible shortcut visibility provider through
@@ -66,8 +67,7 @@ clickable element.
 - Includes grouped sample admin settings metadata for booleans and strings, plus
   a hidden sensitive value example that should be replaced or removed in real
   plugins.
-- Uses one main plugin logger name. Helper classes should call the main plugin
-  logger instead of creating subsystem logger names.
+- Uses one Tools logger keyed by the plugin name when available.
 - Uses the `plugin.yml` entry class as the sole Rising World event listener.
   That class only wires lifecycle and dispatches events; runtime and feature
   logic live in focused classes under `template/`.
@@ -100,9 +100,8 @@ through `rw-plugin-oz-tools`:
   and open it with `PluginInfoStatusProviders.show(player, pluginName)` from
   plugin-owned buttons, menu items, or commands when appropriate. Use the shared
   `info-status` icon key for radial Info/Status buttons.
-- Wallet: use the template `WalletBridge` pattern for optional economy
-  integrations. Keep feature-specific spending and fulfillment rules inside the
-  generated plugin, and disable economy features when Wallet is unavailable.
+- Wallet: use `OzIntegration.transfer` for optional player transfers. Keep
+  fulfillment rules in the generated plugin and reconcile uncertain results.
 - Settings: register admin metadata through `PlayerPluginSettingsOverlay`; use
   `AdminSettingsEntry.group(...)` for sections and `AdminSettingsType.INTEGER`
   for numeric settings so Tools can apply shared numeric input filtering.

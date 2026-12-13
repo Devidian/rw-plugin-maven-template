@@ -116,6 +116,8 @@ jobs:
 
       - name: Run tests
         run: mvn -B test
+      - name: Check standalone JAR and compile integration guide
+        run: scripts/verify-optional-oz.sh
 
       - name: Verify packaged artifacts
         run: |

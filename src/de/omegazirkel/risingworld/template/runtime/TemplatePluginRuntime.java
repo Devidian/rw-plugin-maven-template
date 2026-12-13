@@ -1,6 +1,5 @@
 package de.omegazirkel.risingworld.template.runtime;
 
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,12 +10,11 @@ import de.omegazirkel.risingworld.template.ui.TemplatePlayerPluginData;
 import de.omegazirkel.risingworld.template.ui.TemplatePlayerPluginSettings;
 import de.omegazirkel.risingworld.template.ui.TemplatePluginInfoStatusProvider;
 import de.omegazirkel.risingworld.tools.I18n;
+import de.omegazirkel.risingworld.tools.OZLogger;
 import de.omegazirkel.risingworld.tools.settings.PlayerPluginAdminSettings;
 import de.omegazirkel.risingworld.tools.ui.InventoryOverlayButtons;
-import de.omegazirkel.risingworld.tools.ui.MenuItem;
 import de.omegazirkel.risingworld.tools.ui.PlayerPluginSettingsOverlay;
 import de.omegazirkel.risingworld.tools.ui.PluginInfoStatusProviders;
-import de.omegazirkel.risingworld.tools.ui.PluginMenuManager;
 import de.omegazirkel.risingworld.tools.ui.PluginShortcutVisibility;
 import de.omegazirkel.risingworld.tools.ui.SharedIndicatorProvider;
 import de.omegazirkel.risingworld.tools.ui.SharedIndicators;
@@ -44,11 +42,12 @@ public final class TemplatePluginRuntime {
 
     public void enable() {
         settings.initSettings();
-        uiRegistrations.add(PluginMenuManager.registerScopedPluginMenu(
-                new MenuItem(pluginName, "maven-template", "Template Plugin", gui::openMainMenu)));
+        uiRegistrations.add(() -> PluginShortcutVisibility.unregister(pluginName));
         PluginShortcutVisibility.register(pluginName, player -> true);
+        uiRegistrations.add(() -> InventoryOverlayButtons.unregisterButtons(pluginName));
         InventoryOverlayButtons.registerButton(pluginName, "Open", "maven-template",
                 event -> gui.openMainMenu(event.getPlayer()));
+        uiRegistrations.add(() -> SharedIndicators.unregisterProvider(pluginName));
         SharedIndicators.registerProvider(pluginName, new SharedIndicatorProvider() {
             @Override
             public boolean showIndicator(Player player) {
@@ -61,6 +60,7 @@ public final class TemplatePluginRuntime {
             }
         });
         String version = plugin.getDescription("version");
+        uiRegistrations.add(() -> PluginInfoStatusProviders.unregisterProvider(pluginName));
         PluginInfoStatusProviders.registerProvider(new TemplatePluginInfoStatusProvider(pluginName, version, COMMAND));
         uiRegistrations.add(PlayerPluginSettingsOverlay.registerScopedPlayerPluginSettings(
                 new TemplatePlayerPluginSettings(pluginName, version)));
@@ -68,20 +68,22 @@ public final class TemplatePluginRuntime {
                 new TemplatePlayerPluginData(pluginName, version)));
         uiRegistrations.add(PlayerPluginSettingsOverlay.registerScopedPlayerPluginAdminSettings(
                 new PlayerPluginAdminSettings(pluginName, version, settings::adminSettingsEntries, settings::initSettings)));
-        MavenTemplate.logger().info("✅ " + plugin.getName() + " Plugin is enabled version:" + version);
+        OZLogger.getInstance(pluginName).info("✅ " + plugin.getName() + " Plugin is enabled version:" + version);
     }
 
     public void disable() {
-        uiRegistrations.forEach(Runnable::run);
+        for (Runnable cleanup : uiRegistrations.reversed()) {
+            try {
+                cleanup.run();
+            } catch (RuntimeException | LinkageError ex) {
+                System.err.println(pluginName + " UI cleanup failed: " + ex);
+            }
+        }
         uiRegistrations.clear();
-        InventoryOverlayButtons.unregisterButtons(pluginName);
-        PluginShortcutVisibility.unregister(pluginName);
-        SharedIndicators.unregisterProvider(pluginName);
-        PluginInfoStatusProviders.unregisterProvider(pluginName);
     }
 
-    public void reloadSettings(Path settingsPath) {
-        settings.initSettings(settingsPath.toString());
+    public void open(Player player) {
+        gui.openMainMenu(player);
     }
 
     public TemplatePlayerEventHandler events() {

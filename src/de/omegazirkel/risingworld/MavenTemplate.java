@@ -1,10 +1,7 @@
 package de.omegazirkel.risingworld;
 
-import java.nio.file.Path;
+import de.omegazirkel.risingworld.template.runtime.TemplateRuntime;
 
-import de.omegazirkel.risingworld.template.runtime.TemplatePluginRuntime;
-import de.omegazirkel.risingworld.tools.FileChangeListener;
-import de.omegazirkel.risingworld.tools.OZLogger;
 import net.risingworld.api.Plugin;
 import net.risingworld.api.events.EventMethod;
 import net.risingworld.api.events.Listener;
@@ -15,18 +12,12 @@ import net.risingworld.api.events.player.PlayerSpawnEvent;
  * Rising World entry point. This is intentionally the plugin's only event
  * listener; all runtime and feature logic is delegated below {@code template}.
  */
-public class MavenTemplate extends Plugin implements Listener, FileChangeListener {
-    private static final String LOGGER_NAME = "MavenTemplate";
-
-    private TemplatePluginRuntime runtime;
-
-    public static OZLogger logger() {
-        return OZLogger.getInstance(LOGGER_NAME);
-    }
+public class MavenTemplate extends Plugin implements Listener {
+    private TemplateRuntime runtime;
 
     @Override
     public void onEnable() {
-        runtime = new TemplatePluginRuntime(this);
+        runtime = new TemplateRuntime(this);
         runtime.enable();
         registerEventListener(this);
     }
@@ -35,21 +26,17 @@ public class MavenTemplate extends Plugin implements Listener, FileChangeListene
     public void onDisable() {
         if (runtime != null) {
             runtime.disable();
+            runtime = null;
         }
-    }
-
-    @Override
-    public void onSettingsChanged(Path settingsPath) {
-        runtime.reloadSettings(settingsPath);
     }
 
     @EventMethod
     public void onPlayerCommand(PlayerCommandEvent event) {
-        runtime.events().onPlayerCommand(event);
+        runtime.onPlayerCommand(event);
     }
 
     @EventMethod
     public void onPlayerSpawnEvent(PlayerSpawnEvent event) {
-        runtime.events().onPlayerSpawn(event);
+        runtime.onPlayerSpawn(event);
     }
 }
